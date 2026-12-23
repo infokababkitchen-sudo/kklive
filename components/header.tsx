@@ -6,6 +6,8 @@ import Image from 'next/image'
 import { useCart } from '@/context/cart-context'
 import { Button } from '@/components/ui/button'
 import { WinterToggle } from '@/components/winter/winter-toggle'
+import { SearchModal } from '@/components/search-modal'
+import { useCallback, useRef, useState } from 'react'
 
 // Set to true when you add your logo.png to /public/images/
 const HAS_CUSTOM_LOGO = true
@@ -13,6 +15,12 @@ const HAS_CUSTOM_LOGO = true
 export function Header() {
   const { getItemCount } = useCart()
   const itemCount = getItemCount()
+  const [searchOpen, setSearchOpen] = useState(false)
+  const searchBtn = useRef<HTMLButtonElement>(null)
+  const closeSearch = useCallback(() => {
+    setSearchOpen(false)
+    searchBtn.current?.focus()
+  }, [])
 
   return (
     <header className="sticky top-0 z-50 bg-background border-b border-border">
@@ -36,7 +44,15 @@ export function Header() {
         
         <div className="flex items-center gap-2">
           <WinterToggle />
-          <Button variant="ghost" size="icon" className="relative">
+          <Button
+            ref={searchBtn}
+            variant="ghost"
+            size="icon"
+            className="relative"
+            aria-label="Search dishes"
+            aria-haspopup="dialog"
+            onClick={() => setSearchOpen(true)}
+          >
             <Search className="w-5 h-5" />
           </Button>
           <Link href="/cart">
@@ -51,6 +67,7 @@ export function Header() {
           </Link>
         </div>
       </div>
+      <SearchModal isOpen={searchOpen} onClose={closeSearch} />
     </header>
   )
 }
