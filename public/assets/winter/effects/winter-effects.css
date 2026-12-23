@@ -1,0 +1,5 @@
+.winter-dish {position:relative;isolation:isolate;}
+.winter-steam {position:absolute;pointer-events:none;z-index:2;left:35%;top:0;width:30%;height:55%;background:url('./steam.svg') center bottom/contain no-repeat;animation:winter-rise 5s linear infinite;opacity:0;}
+.winter-steam:nth-of-type(2){left:45%;animation-delay:-2s}.winter-steam:nth-of-type(3){left:25%;animation-delay:-3.5s}
+@keyframes winter-rise{0%{transform:translateY(25%) scale(.65);opacity:0}25%{opacity:.55}100%{transform:translateY(-55%) scale(1.35);opacity:0}}
+@media(prefers-reduced-motion:reduce){.winter-steam{animation:none;display:none}}

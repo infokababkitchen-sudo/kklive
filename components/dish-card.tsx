@@ -17,7 +17,7 @@ interface DishCardProps {
 }
 
 type VariantKey = 'half' | 'full' | 'dry' | 'roll'
-interface Choice {
+export interface Choice {
   key: VariantKey
   label: string
   price: number
@@ -30,7 +30,7 @@ interface AddOnOption {
   price: number
   isVeg?: boolean
 }
-interface AddOnGroup {
+export interface AddOnGroup {
   id: string
   name: string
   maxSelect: number
@@ -38,7 +38,7 @@ interface AddOnGroup {
   options: AddOnOption[]
 }
 
-function getChoices(dish: Dish): Choice[] {
+export function getChoices(dish: Dish): Choice[] {
   if (dish.variants?.length) return dish.variants as Choice[]
   const out: Choice[] = []
   if (dish.halfPrice) out.push({ key: 'half', label: 'Half', price: dish.halfPrice })
@@ -196,7 +196,7 @@ export function DishCard({ dish, discountPercent }: DishCardProps) {
 }
 
 // ---------------------------------------------------------------- the sheet
-function DishSheet({
+export function DishSheet({
   dish,
   choices,
   groups,

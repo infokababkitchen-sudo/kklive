@@ -8,6 +8,7 @@ import { OrderTracker } from '@/components/order-tracker'
 import { PwaSetup } from '@/components/pwa'
 import Script from 'next/script'
 import { StructuredData } from '@/components/structured-data'
+import { WinterModeProvider } from '@/components/winter/winter-mode'
 import { site } from '@/lib/site-config'
 import './globals.css'
 
@@ -87,11 +88,13 @@ export default function RootLayout({
       </head>
       <body className={`${poppins.variable} font-sans antialiased`}>
         <CartProvider>
-          {children}
-          <SplashScreen />
-          <CartOverlay />
-          <OrderTracker />
-          <PwaSetup />
+          <WinterModeProvider>
+            {children}
+            <SplashScreen />
+            <CartOverlay />
+            <OrderTracker />
+            <PwaSetup />
+          </WinterModeProvider>
         </CartProvider>
         <Analytics />
         {site.gaId && (

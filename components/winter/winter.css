@@ -1,0 +1,210 @@
+/* ============================================================================
+   Winter Mode: header switch + splash. Loaded globally (both are site-wide).
+   Palette: espresso #190e09, burgundy #681b12, gold #e8b85c, ivory #fff0d5
+   Animates transform and opacity only.
+   ========================================================================== */
+
+/* ---------------------------------------------------------------- the switch */
+.kk-wtoggle {
+  --gold: #e8b85c;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 4px 0 9px;
+  border-radius: 9999px;
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(180deg, #2a170e, #190e09) padding-box,
+    linear-gradient(135deg, #f6d894, #b8822f 45%, #f1cd82 70%, #8f5f1f) border-box;
+  color: #fff0d5;
+  box-shadow: 0 2px 10px rgb(25 14 9 / 0.28), inset 0 1px 0 rgb(255 240 213 / 0.08);
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  flex-shrink: 0;
+  transition: box-shadow 0.3s ease;
+}
+.kk-wtoggle:hover { box-shadow: 0 2px 16px rgb(232 184 92 / 0.35), inset 0 1px 0 rgb(255 240 213 / 0.1); }
+.kk-wtoggle:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.kk-wtoggle[aria-disabled='true'] { cursor: progress; }
+
+.kk-wtoggle-flake {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 0 4px rgb(232 184 92 / 0.6));
+  transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.kk-wtoggle.is-on .kk-wtoggle-flake { transform: rotate(180deg) scale(1.08); }
+
+.kk-wtoggle-label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  color: #fff0d5;
+}
+/* The existing header must stay on one line, so the switch grows with the
+   screen: compact pill < 390px, + snowflake >= 390px, + "Winter" >= 440px,
+   "Winter Mode" >= 640px. It is always named "Winter Mode" via aria-label. */
+.kk-wtoggle { padding-left: 4px; gap: 0; }
+.kk-wtoggle-flake,
+.kk-wtoggle-label,
+.kk-wtoggle-label-long { display: none; }
+@media (min-width: 390px) {
+  .kk-wtoggle { padding-left: 8px; gap: 6px; }
+  .kk-wtoggle-flake { display: block; }
+}
+@media (min-width: 440px) { .kk-wtoggle-label { display: inline; } }
+@media (min-width: 640px) { .kk-wtoggle-label-long { display: inline; } }
+
+.kk-wtoggle-track {
+  position: relative;
+  display: block;
+  width: 46px;
+  height: 24px;
+  border-radius: 9999px;
+  background: #3a2418;
+  box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.55);
+  overflow: hidden;
+}
+.kk-wtoggle-track::before {
+  /* gold fill for ON, faded in rather than repainting the background */
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(135deg, #f8dc9a, #e8b85c 50%, #c48a35);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.kk-wtoggle.is-on .kk-wtoggle-track::before { opacity: 1; }
+
+.kk-wtoggle-state {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #c9ab83;
+}
+.kk-wtoggle.is-on .kk-wtoggle-state { right: auto; left: 7px; color: #3b1d0c; }
+
+.kk-wtoggle-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 30%, #fffaf0, #e9d3b0);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.5);
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.kk-wtoggle-knob { display: grid; place-items: center; }
+.kk-wtoggle-knob img { width: 12px; height: 12px; opacity: 0.9; }
+.kk-wtoggle.is-on .kk-wtoggle-knob {
+  transform: translateX(22px);
+  background: radial-gradient(circle at 35% 30%, #4a2a17, #190e09);
+  box-shadow: 0 0 0 1px rgb(255 240 213 / 0.25), 0 0 8px rgb(255 214 130 / 0.7);
+}
+
+/* --------------------------------------------------------------- the splash */
+.wsp-root {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(ellipse at 50% 42%, rgb(104 27 18 / 0.55), transparent 60%),
+    radial-gradient(ellipse at 50% 0%, rgb(56 84 112 / 0.35), transparent 55%),
+    #190e09;
+  color: #fff0d5;
+}
+.wsp-snow { position: absolute; inset: 0; pointer-events: none; }
+.wsp-snow span {
+  position: absolute;
+  top: -10px;
+  border-radius: 9999px;
+  background: #fff;
+  animation: wsp-fall linear infinite;
+  will-change: transform;
+}
+@keyframes wsp-fall {
+  from { transform: translate3d(0, -10vh, 0); }
+  to   { transform: translate3d(var(--drift, 0px), 110vh, 0); }
+}
+.wsp-center {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+}
+.wsp-glow {
+  position: absolute;
+  top: -40px;
+  left: 50%;
+  width: 280px;
+  height: 280px;
+  margin-left: -140px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgb(232 184 92 / 0.45), rgb(232 184 92 / 0.08) 45%, transparent 70%);
+  pointer-events: none;
+}
+.wsp-flake {
+  position: relative;
+  width: 84px;
+  height: 84px;
+  filter: drop-shadow(0 0 12px rgb(232 184 92 / 0.85));
+}
+.wsp-logo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 132px;
+  height: 132px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 50% 40%, #fffaf0, #fff0d5 70%, #f1dcb6);
+  box-shadow: 0 0 0 3px #e8b85c, 0 0 0 7px rgb(232 184 92 / 0.25), 0 10px 40px rgb(232 184 92 / 0.35);
+}
+.wsp-logo img { width: 112px; height: 112px; object-fit: contain; }
+.wsp-title {
+  position: relative;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 15px;
+  letter-spacing: 0.04em;
+  color: #fff0d5;
+}
+.wsp-title em {
+  display: block;
+  font-size: 24px;
+  font-style: italic;
+  font-weight: 700;
+  color: #e8b85c;
+}
+.wsp-wipe {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 250%;
+  pointer-events: none;
+  transform: translateY(40%);
+  background: linear-gradient(
+    180deg,
+    rgb(232 184 92 / 0) 0%,
+    rgb(246 205 120 / 0.85) 14%,
+    rgb(214 140 60 / 0.95) 22%,
+    #681b12 31%,
+    #190e09 40%,
+    #190e09 100%
+  );
+}

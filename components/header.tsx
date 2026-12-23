@@ -5,6 +5,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { useCart } from '@/context/cart-context'
 import { Button } from '@/components/ui/button'
+import { WinterToggle } from '@/components/winter/winter-toggle'
 
 // Set to true when you add your logo.png to /public/images/
 const HAS_CUSTOM_LOGO = true
@@ -23,7 +24,7 @@ export function Header() {
               alt="Kabab Kitchen"
               width={44}
               height={44}
-              className="rounded-lg object-contain"
+              className="kk-header-logo rounded-lg object-contain"
             />
           ) : (
             <div className="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
@@ -34,6 +35,7 @@ export function Header() {
         </Link>
         
         <div className="flex items-center gap-2">
+          <WinterToggle />
           <Button variant="ghost" size="icon" className="relative">
             <Search className="w-5 h-5" />
           </Button>
