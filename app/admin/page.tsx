@@ -961,6 +961,7 @@ function NewDishTab({
         reviews: 0,
         isPopular: false,
         isNew: true,
+        addedOn: new Date().toISOString().slice(0, 10),
         image: '/images/placeholder-dish.jpg',
       }
       if (variants.length) dish.variants = variants

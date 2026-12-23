@@ -19,6 +19,7 @@ export function DishMediaView({
   sizes = '(max-width: 768px) 50vw, 25vw',
   priority = false,
   interval = 3200,
+  objectPosition,
 }: {
   media: DishMedia[]
   alt: string
@@ -26,6 +27,8 @@ export function DishMediaView({
   sizes?: string
   priority?: boolean
   interval?: number
+  /** Focal point for cropped photos, e.g. "50% 35%" */
+  objectPosition?: string
 }) {
   const [i, setI] = useState(0)
   const [paused, setPaused] = useState(false)
@@ -81,6 +84,7 @@ export function DishMediaView({
               autoPlay
               preload="metadata"
               className="h-full w-full object-cover"
+              style={objectPosition ? { objectPosition } : undefined}
               aria-label={alt}
             />
           ) : (
@@ -91,6 +95,7 @@ export function DishMediaView({
               sizes={sizes}
               priority={priority && idx === 0}
               className="object-cover"
+              style={objectPosition ? { objectPosition } : undefined}
               onError={e => {
                 ;(e.target as HTMLImageElement).src = '/images/placeholder-dish.jpg'
               }}

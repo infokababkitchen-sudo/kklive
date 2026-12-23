@@ -5,7 +5,8 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useCart } from '@/context/cart-context'
 import { cn } from '@/lib/utils'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import { useCssVarHeight } from '@/hooks/use-css-var-height'
 import { SurpriseMePopup } from '@/components/surprise-me-popup'
 
 const navItems = [
@@ -20,10 +21,12 @@ export function BottomNav() {
   const { getItemCount } = useCart()
   const itemCount = getItemCount()
   const [showSurpriseMe, setShowSurpriseMe] = useState(false)
+  const navRef = useRef<HTMLElement>(null)
+  useCssVarHeight(navRef, '--kk-nav-h')
 
   return (
     <>
-      <nav className="fixed bottom-0 left-0 right-0 z-50 bg-background border-t border-border safe-area-pb rounded-t-3xl">
+      <nav ref={navRef} className="fixed bottom-0 left-0 right-0 z-50 bg-background border-t border-border safe-area-pb rounded-t-3xl">
         <div className="flex items-center justify-around py-2">
           {navItems.map(item => {
             const isActive = pathname === item.href

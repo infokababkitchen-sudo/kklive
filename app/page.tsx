@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useMemo, useEffect } from 'react'
+import { useState, useMemo, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { Header } from '@/components/header'
 import { AnnouncementBar } from '@/components/announcement-bar'
@@ -15,6 +15,8 @@ import { useMenu } from '@/hooks/use-menu'
 import { MenuData, Dish } from '@/types/menu'
 import Image from 'next/image'
 import { Minus, ChevronRight } from 'lucide-react'
+import { isNewDish } from '@/lib/dish-flags'
+import { useCssVarHeight } from '@/hooks/use-css-var-height'
 
 
 export default function MenuPage() {
@@ -25,6 +27,8 @@ export default function MenuPage() {
   const [hasShownSurpriseMe, setHasShownSurpriseMe] = useState(false)
   const { items, removeItem } = useCart()
   const router = useRouter()
+  const stripRef = useRef<HTMLDivElement>(null)
+  useCssVarHeight(stripRef, '--kk-strip-h', items.length > 0)
 
   // Show surprise me popup after 3 seconds on first load
   // Show the Kuch Bhi popup once per visit. React state alone resets on every
@@ -102,23 +106,33 @@ export default function MenuPage() {
 
     // Filter by new
     if (activeFilters.includes('new')) {
-      dishes = dishes.filter(d => d.isNew)
+      dishes = dishes.filter(d => isNewDish(d))
     }
 
     return dishes
   }, [data, activeCategory, activeFilters])
 
+  const anyNew = useMemo(() => data.dishes.some(d => isNewDish(d)), [data])
+
   const popularDishes = filteredDishes.filter(d => d.isPopular)
   const regularDishes = filteredDishes.filter(d => !d.isPopular)
 
   return (
-    <div className="min-h-screen bg-background pb-20">
+    <div
+      className="min-h-screen bg-background"
+      // clears the bottom nav and, when the cart has items, the checkout strip
+      style={{ paddingBottom: 'calc(var(--kk-nav-h, 5rem) + var(--kk-strip-h, 0px) + 12px)' }}
+    >
       <Header />
       <AnnouncementBar />
       
       {/* Selected dishes strip above the bottom nav */}
       {items.length > 0 && (
-        <div className="fixed bottom-20 left-0 right-0 z-40 border-t border-border bg-background">
+        <div
+          ref={stripRef}
+          style={{ bottom: 'var(--kk-nav-h, 5rem)' }}
+          className="fixed left-0 right-0 z-40 border-t border-border bg-background"
+        >
           <div className="flex items-center gap-2 px-3 py-2">
             <div className="flex flex-1 gap-1.5 overflow-x-auto scrollbar-hide">
               {items.map(item => (
@@ -166,6 +180,7 @@ export default function MenuPage() {
       <FilterChips
         activeFilters={activeFilters}
         onFilterToggle={handleFilterToggle}
+        hidden={anyNew ? [] : ['new']}
       />
 
       {/* Featured Carousel - Replaces first 50% promo */}
@@ -173,12 +188,12 @@ export default function MenuPage() {
 
       {/* Popular Items Section */}
       {popularDishes.length > 0 && !activeFilters.includes('new') && (
-        <section className="px-4 py-4">
-          <div className="flex items-center gap-2 mb-4">
+        <section className="px-3 py-3 md:px-4 md:py-4">
+          <div className="flex items-center gap-2 mb-3 md:mb-4">
             <div className="w-1 h-5 bg-primary rounded-full" />
             <h2 className="text-lg font-bold text-foreground">Popular Items</h2>
           </div>
-          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3">
+          <div className="kk-dish-grid">
             {popularDishes.slice(0, 6).map(dish => (
               <DishCard key={dish.id} dish={dish} />
             ))}
@@ -187,8 +202,8 @@ export default function MenuPage() {
       )}
 
       {/* All Items Section */}
-      <section className="px-4 py-4">
-        <div className="flex items-center gap-2 mb-4">
+      <section className="px-3 py-3 md:px-4 md:py-4">
+        <div className="flex items-center gap-2 mb-3 md:mb-4">
           <div className="w-1 h-5 bg-primary rounded-full" />
           <h2 className="text-lg font-bold text-foreground">
             {activeCategory === 'all' ? 'All Items' : data.categories.find(c => c.id === activeCategory)?.name}
@@ -196,7 +211,7 @@ export default function MenuPage() {
           <span className="text-sm text-muted-foreground">({filteredDishes.length})</span>
         </div>
         {filteredDishes.length > 0 ? (
-          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3">
+          <div className="kk-dish-grid">
             {filteredDishes.map(dish => (
               <DishCard key={dish.id} dish={dish} />
             ))}

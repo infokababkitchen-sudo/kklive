@@ -20,7 +20,9 @@ export function CartOverlay() {
   if (!lastAddedItem) return null
 
   return (
-    <div className="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] left-3 right-3 z-[70] mx-auto flex max-w-md items-center justify-between gap-2 rounded-2xl border border-border bg-card p-3 shadow-xl">
+    <div
+      style={{ bottom: 'calc(var(--kk-nav-h, 5rem) + var(--kk-strip-h, 0px) + 8px)' }}
+      className="fixed left-3 right-3 z-[70] mx-auto flex max-w-md items-center justify-between gap-2 rounded-2xl border border-border bg-card p-3 shadow-xl">
       <span className="min-w-0 flex-1 truncate text-sm font-medium">
         {lastAddedItem.name} added to cart
       </span>

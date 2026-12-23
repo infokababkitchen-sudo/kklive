@@ -23,6 +23,10 @@ export interface Dish {
   media?: { url: string; type: 'image' | 'video' }[]
   availableUntil?: string
   availableDays?: number[]
+  /** CSS object-position for the card photo, e.g. "50% 35%". Default centre. */
+  imagePosition?: string
+  /** ISO date the dish was added. The "New" badge only shows when this is recent. */
+  addedOn?: string
 }
 
 export interface Category {

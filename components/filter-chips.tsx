@@ -8,6 +8,8 @@ export type FilterType = 'veg' | 'non-veg' | 'popular' | 'new'
 interface FilterChipsProps {
   activeFilters: FilterType[]
   onFilterToggle: (filter: FilterType) => void
+  /** Filters with nothing to show, e.g. "New" when no dish has a recent date */
+  hidden?: FilterType[]
 }
 
 const filters: { id: FilterType; label: string; icon: React.ReactNode }[] = [
@@ -17,11 +19,11 @@ const filters: { id: FilterType; label: string; icon: React.ReactNode }[] = [
   { id: 'new', label: 'New', icon: <Sparkles className="w-4 h-4" /> },
 ]
 
-export function FilterChips({ activeFilters, onFilterToggle }: FilterChipsProps) {
+export function FilterChips({ activeFilters, onFilterToggle, hidden = [] }: FilterChipsProps) {
   return (
     <div className="flex items-center gap-2 px-4 py-2 overflow-x-auto scrollbar-hide">
       <span className="text-sm text-muted-foreground font-medium shrink-0">Filters:</span>
-      {filters.map(filter => {
+      {filters.filter(f => !hidden.includes(f.id)).map(filter => {
         const isActive = activeFilters.includes(filter.id)
         return (
           <button

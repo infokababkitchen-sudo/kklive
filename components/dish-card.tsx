@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import Image from 'next/image'
 import { Plus, Minus, Star, Flame, Leaf, X } from 'lucide-react'
+import { isNewDish, hasRealRating } from '@/lib/dish-flags'
 import { Badge } from '@/components/ui/badge'
 import { useCart, makeLineId, CartAddOn } from '@/context/cart-context'
 import { mediaFor } from '@/lib/menu-overrides'
@@ -80,107 +81,135 @@ export function DishCard({ dish, discountPercent }: DishCardProps) {
     })
   }
 
-  const spice =
-    dish.spiceLevel === 'hot' ? (
-      <Flame className="w-3 h-3 text-red-500" />
-    ) : dish.spiceLevel === 'medium' ? (
-      <Flame className="w-3 h-3 text-amber-500" />
-    ) : null
+  const isNew = isNewDish(dish)
+  const showRating = hasRealRating(dish)
+  const hot = dish.spiceLevel === 'hot' || dish.spiceLevel === 'medium'
 
   return (
     <>
-      <div
+      <article
         className={cn(
-          'bg-card rounded-xl border border-border overflow-hidden',
+          'flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-card',
           outOfStock && 'opacity-60'
         )}
       >
-        <div className="relative aspect-square">
+        {/* phones: short fixed-height photo; tablets 4:3; desktop keeps the square */}
+        <div className="kk-card-media relative shrink-0">
           <DishMediaView
             media={mediaFor(dish)}
             alt={dish.name}
             className={cn(outOfStock && 'grayscale')}
+            sizes="(max-width: 599px) 50vw, (max-width: 767px) 33vw, (max-width: 1023px) 25vw, 17vw"
+            objectPosition={dish.imagePosition}
           />
-          <div className="absolute top-2 left-2 flex gap-1">
-            {dish.isVeg && (
-              <div className="w-5 h-5 bg-white rounded flex items-center justify-center">
-                <Leaf className="w-3 h-3 text-green-600" />
-              </div>
+
+          <div className="absolute left-1.5 top-1.5 flex items-center gap-1">
+            <span
+              className="flex h-[18px] w-[18px] items-center justify-center rounded-[4px] bg-white/95 shadow-sm"
+              title={dish.isVeg ? 'Vegetarian' : 'Non-vegetarian'}
+            >
+              <span
+                className={cn(
+                  'flex h-3 w-3 items-center justify-center rounded-[2px] border-[1.5px]',
+                  dish.isVeg ? 'border-green-600' : 'border-red-600'
+                )}
+              >
+                <span className={cn('h-1.5 w-1.5 rounded-full', dish.isVeg ? 'bg-green-600' : 'bg-red-600')} />
+              </span>
+              <span className="sr-only">{dish.isVeg ? 'Vegetarian' : 'Non-vegetarian'}</span>
+            </span>
+            {hot && (
+              <span
+                className="flex h-[18px] w-[18px] items-center justify-center rounded-[4px] bg-white/95 shadow-sm"
+                title={dish.spiceLevel === 'hot' ? 'Spicy' : 'Medium spicy'}
+              >
+                <Flame
+                  className={cn('h-3 w-3', dish.spiceLevel === 'hot' ? 'text-red-500' : 'text-amber-500')}
+                  aria-hidden
+                />
+                <span className="sr-only">{dish.spiceLevel === 'hot' ? 'Spicy' : 'Medium spicy'}</span>
+              </span>
             )}
-            {dish.isNew && !outOfStock && (
-              <Badge className="bg-accent text-accent-foreground text-[10px] px-1.5 py-0.5">
-                New
-              </Badge>
+            {isNew && !outOfStock && (
+              <Badge className="h-[18px] bg-accent px-1.5 py-0 text-[10px] text-accent-foreground">New</Badge>
             )}
           </div>
 
           {discountPercent && !outOfStock && (
-            <Badge className="absolute top-2 right-2 bg-green-600 text-white text-[10px]">
+            <Badge className="absolute right-1.5 top-1.5 h-[18px] bg-green-600 px-1.5 py-0 text-[10px] text-white">
               {discountPercent}% OFF
             </Badge>
           )}
 
-          {outOfStock ? (
+          {showRating && (
+            <span className="absolute bottom-1.5 left-1.5 flex items-center gap-0.5 rounded-full bg-black/60 px-1.5 py-0.5 text-[10px] font-semibold text-white">
+              <Star className="h-2.5 w-2.5 fill-amber-400 text-amber-400" aria-hidden />
+              {dish.rating}
+              <span className="font-normal opacity-80">({dish.reviews})</span>
+            </span>
+          )}
+
+          {outOfStock && (
             <div className="absolute inset-0 flex items-center justify-center bg-black/40">
-              <span className="rounded-full bg-background px-3 py-1 text-xs font-semibold">
-                Out of stock
-              </span>
+              <span className="rounded-full bg-background px-3 py-1 text-xs font-semibold">Out of stock</span>
             </div>
-          ) : (
-            <button
-              onClick={handleAdd}
-              className={cn(
-                'absolute bottom-2 right-2 flex h-8 items-center gap-1 rounded-md px-3 text-xs font-semibold shadow',
-                inCart > 0
-                  ? 'bg-background text-primary border border-primary'
-                  : 'bg-primary text-primary-foreground'
-              )}
-            >
-              {inCart > 0 ? (
-                <>
-                  <span className="text-sm font-bold">{inCart}</span>
-                  <span className="opacity-70">in cart</span>
-                  <Plus className="w-3 h-3" />
-                </>
-              ) : (
-                <>
-                  <Plus className="w-3 h-3" />
-                  Add
-                </>
-              )}
-            </button>
           )}
         </div>
 
-        <div className="p-3">
-          <h3 className="font-semibold text-sm line-clamp-1">{dish.name}</h3>
-          <div className="flex items-center gap-1 mt-1">
-            <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
-            <span className="text-xs text-muted-foreground">
-              {dish.rating} ({dish.reviews})
-            </span>
-            {spice}
-          </div>
-          <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{dish.description}</p>
-          <div className="flex items-center gap-2 mt-2">
-            {discountPercent ? (
-              <>
-                <span className="text-sm font-bold text-primary">
-                  Rs.{discounted(basePrice)}
-                </span>
-                <span className="text-xs text-muted-foreground line-through">Rs.{basePrice}</span>
-              </>
-            ) : (
-              <span className="text-sm font-bold text-primary">
-                {choices.length > 1 && (
-                  <span className="text-[10px] font-normal text-muted-foreground">from </span>
+        <div className="flex flex-1 flex-col p-2.5 md:p-3">
+          <h3 className="line-clamp-2 text-[14px] font-semibold leading-[1.25] md:text-[15px]">
+            {dish.name}
+          </h3>
+          <p className="mt-1 line-clamp-2 min-h-[2.7em] text-[12px] leading-[1.35] text-muted-foreground">
+            {dish.description}
+          </p>
+
+          <div className="mt-auto flex items-end justify-between gap-1.5 pt-2">
+            <div className="min-w-0 leading-none">
+              {discountPercent ? (
+                <>
+                  <span className="block text-[10px] text-muted-foreground line-through">Rs.{basePrice}</span>
+                  <span className="text-[15px] font-bold text-primary">Rs.{discounted(basePrice)}</span>
+                </>
+              ) : (
+                <>
+                  {choices.length > 1 && (
+                    <span className="block text-[10px] text-muted-foreground">from</span>
+                  )}
+                  <span className="text-[15px] font-bold text-primary">Rs.{basePrice}</span>
+                </>
+              )}
+            </div>
+
+            {!outOfStock && (
+              <button
+                onClick={handleAdd}
+                aria-label={inCart > 0 ? `${dish.name}: ${inCart} in cart, add more` : `Add ${dish.name}`}
+                className={cn(
+                  // 34px visible, 44px touch area via the ::after inset
+                  'relative flex h-[34px] shrink-0 items-center justify-center gap-1 rounded-lg px-3 text-xs font-semibold shadow-sm',
+                  'after:absolute after:-inset-[5px] after:content-[""]',
+                  inCart > 0
+                    ? 'border border-primary bg-background text-primary'
+                    : 'bg-primary text-primary-foreground'
                 )}
-                Rs.{basePrice}
-              </span>
+              >
+                {inCart > 0 ? (
+                  <>
+                    <span className="text-sm font-bold">{inCart}</span>
+                    <Plus className="h-3.5 w-3.5" aria-hidden />
+                  </>
+                ) : (
+                  <>
+                    <Plus className="h-3.5 w-3.5" aria-hidden />
+                    Add
+                  </>
+                )}
+              </button>
             )}
           </div>
         </div>
-      </div>
+      </article>
 
       {open && (
         <DishSheet
@@ -258,7 +287,7 @@ export function DishSheet({
   }
 
   return (
-    <div className="fixed inset-0 z-[80]">
+    <div className="fixed inset-0 z-[80]" data-dish-sheet>
       <div className="absolute inset-0 bg-black/60" onClick={onClose} />
       <div className="absolute bottom-0 left-0 right-0 mx-auto flex max-h-[92dvh] max-w-lg flex-col rounded-t-2xl bg-background">
         <div className="flex shrink-0 items-center justify-between border-b px-4 py-3">

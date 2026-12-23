@@ -1,6 +1,7 @@
 "use client"
 
-import { useState, useEffect} from 'react'
+import { useState, useEffect, useRef } from 'react'
+import { useCssVarHeight } from '@/hooks/use-css-var-height'
 import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowLeft, Minus, Plus, Trash2, MapPin, Clock, ShoppingBag, Tag, Gift, Truck, Check, CreditCard, Banknote, X, Loader2 } from 'lucide-react'
@@ -59,6 +60,10 @@ export default function CartPage() {
   const [promoError, setPromoError] = useState('')
   const [showCoupons, setShowCoupons] = useState(false)
   const [checkoutStep, setCheckoutStep] = useState<CheckoutStep>('cart')
+  // Each step has one fixed footer; its measured height pads the page so the
+  // footer never covers the last of the content.
+  const footerRef = useRef<HTMLDivElement>(null)
+  useCssVarHeight(footerRef, '--kk-cartbar-h', true, checkoutStep + ':' + items.length)
   const [marketingConsent, setMarketingConsent] = useState(false)
   const [showReview, setShowReview] = useState(false)
   const [placed, setPlaced] = useState<string | null>(null)
@@ -441,7 +446,7 @@ export default function CartPage() {
   // Customer Details Step
   if (checkoutStep === 'details') {
     return (
-      <div className="min-h-screen bg-background pb-24">
+      <div className="min-h-screen bg-background" style={{ paddingBottom: 'calc(var(--kk-cartbar-h, 6rem) + 16px)' }}>
         <header className="sticky top-0 z-50 bg-background border-b border-border">
           <div className="flex items-center gap-4 px-4 py-3">
             <button onClick={() => setCheckoutStep('cart')}>
@@ -528,7 +533,7 @@ export default function CartPage() {
         </div>
 
         {/* Footer */}
-        <div className="fixed bottom-0 left-0 right-0 bg-background border-t border-border p-4 safe-area-pb">
+        <div ref={footerRef} className="fixed bottom-0 left-0 right-0 bg-background border-t border-border p-4 safe-area-pb">
               <label className="flex items-start gap-2 rounded-xl border p-3">
                 <input
                   type="checkbox"
@@ -556,7 +561,7 @@ export default function CartPage() {
   // Payment Step
   if (checkoutStep === 'payment') {
     return (
-      <div className="min-h-screen bg-background pb-24">
+      <div className="min-h-screen bg-background" style={{ paddingBottom: 'calc(var(--kk-cartbar-h, 6rem) + 16px)' }}>
         <header className="sticky top-0 z-50 bg-background border-b border-border">
           <div className="flex items-center gap-4 px-4 py-3">
             <button onClick={() => setCheckoutStep('details')}>
@@ -671,7 +676,7 @@ export default function CartPage() {
         </div>
 
         {/* Footer */}
-        <div className="fixed bottom-0 left-0 right-0 bg-background border-t border-border p-4 safe-area-pb">
+        <div ref={footerRef} className="fixed bottom-0 left-0 right-0 bg-background border-t border-border p-4 safe-area-pb">
           <Button 
             onClick={paymentMethod === 'cod' ? handleCODOrder : handleUPIPayment}
             className={cn(
@@ -689,7 +694,7 @@ export default function CartPage() {
   // UPI QR Code / Processing Step
   if (checkoutStep === 'processing') {
     return (
-      <div className="min-h-screen bg-background pb-24">
+      <div className="min-h-screen bg-background" style={{ paddingBottom: 'calc(var(--kk-cartbar-h, 6rem) + 16px)' }}>
         <header className="sticky top-0 z-50 bg-background border-b border-border">
           <div className="flex items-center gap-4 px-4 py-3">
             <button onClick={() => setCheckoutStep('payment')}>
@@ -733,7 +738,7 @@ export default function CartPage() {
         </div>
 
         {/* Footer */}
-        <div className="fixed bottom-0 left-0 right-0 bg-background border-t border-border p-4 safe-area-pb space-y-2">
+        <div ref={footerRef} className="fixed bottom-0 left-0 right-0 bg-background border-t border-border p-4 safe-area-pb space-y-2">
           <Button 
             onClick={handlePaymentDone}
             className="w-full bg-green-600 hover:bg-green-700 text-white h-12 text-base font-semibold"
@@ -754,7 +759,7 @@ export default function CartPage() {
 
   // Cart Step (default)
   return (
-    <div className="min-h-screen bg-background pb-40">
+    <div className="min-h-screen bg-background" style={{ paddingBottom: 'calc(var(--kk-nav-h, 4.5rem) + var(--kk-cartbar-h, 5.5rem) + 16px)' }}>
       <header className="sticky top-0 z-50 bg-background border-b border-border">
         <div className="flex items-center gap-4 px-4 py-3">
           <Link href="/">
@@ -983,7 +988,7 @@ export default function CartPage() {
       </div>
 
       {/* Checkout Footer */}
-      <div className="fixed bottom-16 left-0 right-0 bg-background border-t border-border p-4 safe-area-pb">
+      <div ref={footerRef} style={{ bottom: 'var(--kk-nav-h, 4rem)' }} className="fixed left-0 right-0 bg-background border-t border-border p-4">
         {hasSoldOut && (
           <div className="mb-3 rounded-xl border border-red-300 bg-red-50 p-3">
             <p className="text-sm font-medium text-red-700">
